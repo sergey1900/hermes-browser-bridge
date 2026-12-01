@@ -17,5 +17,6 @@
   "blockedDomainsLabel": { "message": "Чёрный список доменов (по одному в строке)" },
   "saveBtn": { "message": "Сохранить" },
   "reconnectBtn": { "message": "Переподкл." },
-  "activateWorkingTabLabel": { "message": "Делать вкладку агента активной" }
+  "activateWorkingTabLabel": { "message": "Делать вкладку агента активной" },
+  "showAgentCursorLabel": { "message": "Показывать курсор агента" }
 }

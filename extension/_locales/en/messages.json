@@ -17,5 +17,6 @@
   "blockedDomainsLabel": { "message": "Domain blocklist (one per line)" },
   "saveBtn": { "message": "Save" },
   "reconnectBtn": { "message": "Reconnect" },
-  "activateWorkingTabLabel": { "message": "Focus tab while agent works" }
+  "activateWorkingTabLabel": { "message": "Focus tab while agent works" },
+  "showAgentCursorLabel": { "message": "Show agent cursor" }
 }

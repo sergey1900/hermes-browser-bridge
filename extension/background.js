@@ -2,7 +2,8 @@ const DEFAULT_SETTINGS = {
   bridgePort: 9223,
   mode: "auto", // "auto" | "manual"
   blockedDomains: "", // newline-separated host substrings
-  activateWorkingTab: true
+  activateWorkingTab: true,
+  showAgentCursor: true
 };
 
 let ws = null;
@@ -188,6 +189,85 @@ async function ensureTabActive(tabId) {
   }
 }
 
+function updateAgentCursor(tabId, x, y, eventType, followActiveElement = false) {
+  if (!settings.showAgentCursor) return;
+  const nx = Number(x);
+  const ny = Number(y);
+  const hasCoords = Number.isFinite(nx) && Number.isFinite(ny);
+  if (!hasCoords && !followActiveElement) return;
+  const isClick = eventType === "mousePressed";
+
+  const expr = `(() => {
+    try {
+      const rootId = "__hermes_cursor_root";
+      let el = document.getElementById(rootId);
+      if (!el && document.documentElement) {
+        el = document.createElement("div");
+        el.id = rootId;
+        el.style.cssText = "position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;transition:transform 90ms ease-out,opacity 250ms ease;opacity:0;will-change:transform;";
+
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("width", "22");
+        svg.setAttribute("height", "22");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.style.cssText = "display:block;filter:drop-shadow(0 1px 3px rgba(0,0,0,0.45));";
+        const path = document.createElementNS(svgNS, "path");
+        path.setAttribute("d", "M3 2l7.5 18.5 2.7-6.8 6.8-2.7L3 2z");
+        path.setAttribute("fill", "#2563eb");
+        path.setAttribute("stroke", "#ffffff");
+        path.setAttribute("stroke-width", "1.6");
+        path.setAttribute("stroke-linejoin", "round");
+        svg.appendChild(path);
+
+        const badge = document.createElement("div");
+        badge.textContent = "Hermes";
+        badge.style.cssText = "margin-left:14px;margin-top:-4px;padding:2px 6px;border-radius:999px;background:#2563eb;color:#fff;font:600 10px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,0.3);white-space:nowrap;";
+
+        el.appendChild(svg);
+        el.appendChild(badge);
+        document.documentElement.appendChild(el);
+      }
+      if (!el) return;
+
+      let tx = ${hasCoords ? nx : "null"};
+      let ty = ${hasCoords ? ny : "null"};
+      if (tx === null && ${followActiveElement}) {
+        const ae = document.activeElement;
+        if (ae && ae !== document.body && ae !== document.documentElement) {
+          const r = ae.getBoundingClientRect();
+          if (r.width > 0 || r.height > 0) {
+            tx = Math.round(r.left + Math.min(r.width * 0.5, 40));
+            ty = Math.round(r.top + r.height * 0.5);
+          }
+        }
+      }
+      if (tx === null || ty === null) return;
+
+      el.style.transform = "translate3d(" + tx + "px, " + ty + "px, 0)";
+      el.style.opacity = "1";
+      clearTimeout(window.__hermesCursorHideTimer);
+      window.__hermesCursorHideTimer = setTimeout(() => {
+        const c = document.getElementById(rootId);
+        if (c) c.style.opacity = "0";
+      }, 4500);
+
+      if (${isClick}) {
+        const ring = document.createElement("div");
+        ring.style.cssText = "position:fixed;left:" + tx + "px;top:" + ty + "px;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #2563eb;pointer-events:none;z-index:2147483647;transform:scale(0.5);opacity:0.9;transition:transform 320ms ease-out,opacity 320ms ease-out;";
+        document.documentElement.appendChild(ring);
+        requestAnimationFrame(() => {
+          ring.style.transform = "scale(2.4)";
+          ring.style.opacity = "0";
+        });
+        setTimeout(() => ring.remove(), 350);
+      }
+    } catch {}
+  })()`;
+
+  chrome.debugger.sendCommand({ tabId }, "Runtime.evaluate", { expression: expr }).catch(() => {});
+}
+
 async function attachTab(tabId) {
   if (attachedTabs.has(tabId)) {
     await ensureTabActive(tabId);
@@ -296,6 +376,11 @@ async function handleCdpCommand(msg) {
         method.startsWith("Input.")
       ) {
         await ensureTabActive(tabId);
+      }
+      if (method === "Input.dispatchMouseEvent" && params && params.x !== undefined && params.y !== undefined) {
+        updateAgentCursor(tabId, params.x, params.y, params.type, false);
+      } else if (method === "Input.insertText" || method === "Input.dispatchKeyEvent") {
+        updateAgentCursor(tabId, null, null, method, true);
       }
       const res = await chrome.debugger.sendCommand({ tabId }, method, params);
       reply(res || {});

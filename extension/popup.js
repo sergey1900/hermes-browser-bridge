@@ -32,6 +32,7 @@ function render(status) {
     mode === "auto" ? t("modeHintAuto") : t("modeHintManual");
 
   document.getElementById("activateWorkingTab").checked = status.settings.activateWorkingTab !== false;
+  document.getElementById("showAgentCursor").checked = status.settings.showAgentCursor !== false;
   document.getElementById("bridgePort").value = status.settings.bridgePort || 9223;
   document.getElementById("blockedDomains").value = status.settings.blockedDomains || "";
 
@@ -66,6 +67,14 @@ document.getElementById("activateWorkingTab").addEventListener("change", async (
   await chrome.runtime.sendMessage({
     type: "updateSettings",
     settings: { activateWorkingTab: e.target.checked }
+  });
+  await refresh();
+});
+
+document.getElementById("showAgentCursor").addEventListener("change", async (e) => {
+  await chrome.runtime.sendMessage({
+    type: "updateSettings",
+    settings: { showAgentCursor: e.target.checked }
   });
   await refresh();
 });
