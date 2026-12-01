@@ -31,6 +31,7 @@ function render(status) {
   document.getElementById("modeHint").textContent =
     mode === "auto" ? t("modeHintAuto") : t("modeHintManual");
 
+  document.getElementById("activateWorkingTab").checked = status.settings.activateWorkingTab !== false;
   document.getElementById("bridgePort").value = status.settings.bridgePort || 9223;
   document.getElementById("blockedDomains").value = status.settings.blockedDomains || "";
 
@@ -59,6 +60,14 @@ document.querySelectorAll('input[name="mode"]').forEach((el) => {
     });
     await refresh();
   });
+});
+
+document.getElementById("activateWorkingTab").addEventListener("change", async (e) => {
+  await chrome.runtime.sendMessage({
+    type: "updateSettings",
+    settings: { activateWorkingTab: e.target.checked }
+  });
+  await refresh();
 });
 
 document.getElementById("toggleTabBtn").addEventListener("click", async () => {

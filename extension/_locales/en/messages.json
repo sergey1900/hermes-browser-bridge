@@ -16,5 +16,6 @@
   "bridgePortLabel": { "message": "Desktop app port" },
   "blockedDomainsLabel": { "message": "Domain blocklist (one per line)" },
   "saveBtn": { "message": "Save" },
-  "reconnectBtn": { "message": "Reconnect" }
+  "reconnectBtn": { "message": "Reconnect" },
+  "activateWorkingTabLabel": { "message": "Focus tab while agent works" }
 }

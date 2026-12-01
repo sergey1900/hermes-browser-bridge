@@ -1,4 +1,5 @@
 .DS_Store
 mac-app/.build/
 HermesBrowserBridge.app/
+HermesBrowserBridge.exe
 *.zip

@@ -16,5 +16,6 @@
   "bridgePortLabel": { "message": "Порт приложения" },
   "blockedDomainsLabel": { "message": "Чёрный список доменов (по одному в строке)" },
   "saveBtn": { "message": "Сохранить" },
-  "reconnectBtn": { "message": "Переподкл." }
+  "reconnectBtn": { "message": "Переподкл." },
+  "activateWorkingTabLabel": { "message": "Делать вкладку агента активной" }
 }

@@ -22,6 +22,7 @@ final class BridgeManager: ObservableObject {
     private var wakeObserver: NSObjectProtocol?
     private var isBridgeActive = false
     private var autoPortFreeAttempts = 0
+    private let instanceId = UUID().uuidString
 
     let isFirstLaunch: Bool
 
@@ -86,14 +87,7 @@ final class BridgeManager: ObservableObject {
                 self.vdsHealth = .warning(L10n.tr("Нет туннеля", "No tunnel"))
                 self.recomputeOverallStatus()
                 if self.isBridgeActive {
-                    if portBusy && self.autoPortFreeAttempts < 2 {
-                        self.autoPortFreeAttempts += 1
-                        self.tunnelHealth = .connecting(L10n.tr("Освобождение порта \(self.selectedProfile.remoteCdpPort) на VDS...", "Freeing port \(self.selectedProfile.remoteCdpPort) on VDS..."))
-                        self.recomputeOverallStatus()
-                        self.freeRemotePort()
-                    } else if self.config.autoReconnect && !portBusy {
-                        self.scheduleReconnect()
-                    }
+                    self.handleTunnelDisconnect(portBusy: portBusy)
                 }
 
             case .error(let reason, let portBusy):
@@ -147,9 +141,62 @@ final class BridgeManager: ObservableObject {
             return
         }
 
-        sshTunnel.start(profile: profile)
+        claimOwnershipAndStartTunnel(profile: profile)
         startHealthTimer()
         recomputeOverallStatus()
+    }
+
+    private func claimOwnershipAndStartTunnel(profile: BridgeProfile) {
+        let port = profile.remoteCdpPort
+        let id = instanceId
+        let cmd = """
+        mkdir -p ~/.hermes && printf '%s' '\(id)' > ~/.hermes/bridge_owner; \
+        (fuser -k \(port)/tcp 2>/dev/null || (ss -ltnp 'sport = :\(port)' | grep -o 'pid=[0-9]*' | cut -d= -f2 | xargs -r kill)); \
+        sleep 0.3
+        """
+        sshTunnel.runRemoteCommand(profile: profile, command: cmd) { [weak self] _ in
+            guard let self, self.isBridgeActive else { return }
+            self.sshTunnel.start(profile: profile)
+        }
+    }
+
+    private func handleTunnelDisconnect(portBusy: Bool) {
+        let profile = selectedProfile
+        let id = instanceId
+        sshTunnel.runRemoteCommand(profile: profile, command: "cat ~/.hermes/bridge_owner 2>/dev/null || true") { [weak self] result in
+            guard let self, self.isBridgeActive else { return }
+            if case .success(let owner) = result {
+                let trimmed = owner.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !trimmed.isEmpty && trimmed != id {
+                    self.logger.log("Bridge taken over by another device (\(trimmed)). Stopping local bridge.")
+                    self.stopBridgeWithNotice(L10n.tr("Отключено: перехвачено другим компьютером", "Disconnected: taken over by another computer"))
+                    return
+                }
+            }
+            if portBusy && self.autoPortFreeAttempts < 2 {
+                self.autoPortFreeAttempts += 1
+                self.tunnelHealth = .connecting(L10n.tr("Освобождение порта \(profile.remoteCdpPort) на VDS...", "Freeing port \(profile.remoteCdpPort) on VDS..."))
+                self.recomputeOverallStatus()
+                self.freeRemotePort()
+            } else if self.config.autoReconnect && !portBusy {
+                self.scheduleReconnect()
+            }
+        }
+    }
+
+    private func stopBridgeWithNotice(_ message: String) {
+        isBridgeActive = false
+        reconnectWorkItem?.cancel()
+        reconnectWorkItem = nil
+        healthTimer?.invalidate()
+        healthTimer = nil
+        sshTunnel.stop()
+        cdpServer.stop()
+        extensionHealth = .stopped
+        tunnelHealth = .warning(message)
+        vdsHealth = .stopped
+        isPortBusyOnVds = false
+        overallStatus = .stopped
     }
 
     func stopBridge() {

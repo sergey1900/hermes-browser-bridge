@@ -1,7 +1,8 @@
 const DEFAULT_SETTINGS = {
   bridgePort: 9223,
   mode: "auto", // "auto" | "manual"
-  blockedDomains: "" // newline-separated host substrings
+  blockedDomains: "", // newline-separated host substrings
+  activateWorkingTab: true
 };
 
 let ws = null;
@@ -175,8 +176,21 @@ async function connectWebSocket() {
   };
 }
 
+async function ensureTabActive(tabId) {
+  if (!settings.activateWorkingTab) return;
+  try {
+    const tab = await chrome.tabs.get(tabId);
+    if (tab && !tab.active) {
+      await chrome.tabs.update(tabId, { active: true });
+    }
+  } catch {
+    // ignore if tab closed
+  }
+}
+
 async function attachTab(tabId) {
   if (attachedTabs.has(tabId)) {
+    await ensureTabActive(tabId);
     return attachedTabs.get(tabId).sessionId;
   }
 
@@ -185,6 +199,7 @@ async function attachTab(tabId) {
     throw new Error(`Tab ${tabId} is not allowed in current mode (${settings.mode}) or URL is restricted.`);
   }
 
+  await ensureTabActive(tabId);
   await chrome.debugger.attach({ tabId }, "1.3");
   const sessionId = `session-${tabId}-${nextSessionCounter++}`;
   const targetId = targetIdForTab(tabId);
@@ -273,6 +288,14 @@ async function handleCdpCommand(msg) {
       if (tabId === undefined) {
         replyError(`Unknown sessionId: ${sessionId}`);
         return;
+      }
+      if (
+        method === "Page.navigate" ||
+        method === "Page.bringToFront" ||
+        method === "Runtime.evaluate" ||
+        method.startsWith("Input.")
+      ) {
+        await ensureTabActive(tabId);
       }
       const res = await chrome.debugger.sendCommand({ tabId }, method, params);
       reply(res || {});
