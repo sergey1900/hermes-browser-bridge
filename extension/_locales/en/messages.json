@@ -1,0 +1,20 @@
+{
+  "extName": { "message": "Hermes Browser Bridge" },
+  "extDescription": { "message": "Connects your Chrome browser to Hermes Agent via the local Hermes Browser Bridge app." },
+  "statusConnected": { "message": "Connected ($1)" },
+  "statusDisconnected": { "message": "App offline" },
+  "accessModeLabel": { "message": "Access mode" },
+  "modeAuto": { "message": "Auto (all)" },
+  "modeManual": { "message": "Manual" },
+  "modeHintAuto": { "message": "Hermes automatically attaches to tabs as needed." },
+  "modeHintManual": { "message": "Hermes only sees tabs you manually allow." },
+  "currentTabLabel": { "message": "Current tab" },
+  "noActiveTab": { "message": "No active tab" },
+  "attachTab": { "message": "Allow tab" },
+  "detachTab": { "message": "Detach tab" },
+  "detachAll": { "message": "Detach all" },
+  "bridgePortLabel": { "message": "Desktop app port" },
+  "blockedDomainsLabel": { "message": "Domain blocklist (one per line)" },
+  "saveBtn": { "message": "Save" },
+  "reconnectBtn": { "message": "Reconnect" }
+}

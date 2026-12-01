@@ -1,0 +1,20 @@
+{
+  "extName": { "message": "Hermes Browser Bridge" },
+  "extDescription": { "message": "Подключает ваш Chrome к Hermes Agent через локальное приложение Hermes Browser Bridge." },
+  "statusConnected": { "message": "Подкл. ($1)" },
+  "statusDisconnected": { "message": "Нет связи с приложением" },
+  "accessModeLabel": { "message": "Режим доступа" },
+  "modeAuto": { "message": "Авто (все)" },
+  "modeManual": { "message": "Ручной" },
+  "modeHintAuto": { "message": "Hermes сам подключается к нужным вкладкам по запросу." },
+  "modeHintManual": { "message": "Hermes видит только вкладки, разрешённые вручную." },
+  "currentTabLabel": { "message": "Текущая вкладка" },
+  "noActiveTab": { "message": "Нет активной вкладки" },
+  "attachTab": { "message": "Подключить вкладку" },
+  "detachTab": { "message": "Отключить вкладку" },
+  "detachAll": { "message": "Отключить все" },
+  "bridgePortLabel": { "message": "Порт приложения" },
+  "blockedDomainsLabel": { "message": "Чёрный список доменов (по одному в строке)" },
+  "saveBtn": { "message": "Сохранить" },
+  "reconnectBtn": { "message": "Переподкл." }
+}

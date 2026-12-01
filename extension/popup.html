@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hermes Browser Bridge</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      width: 310px;
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      font-size: 13px;
+      color: #1f2937;
+      background: #f9fafb;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .title {
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge.on { background: #dcfce7; color: #166534; }
+    .badge.off { background: #fee2e2; color: #991b1b; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #6b7280;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .radio-row {
+      display: flex;
+      gap: 8px;
+    }
+    .radio-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      background: #fff;
+    }
+    .radio-btn input { margin: 0; }
+    .tab-title {
+      font-size: 12px;
+      color: #374151;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 8px;
+    }
+    button {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button:hover { background: #f3f4f6; }
+    button.primary {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+    button.primary:hover { background: #1d4ed8; }
+    button.danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    input[type="number"], textarea {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 52px; }
+    .row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .hint {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">Hermes Browser Bridge</div>
+    <span id="connBadge" class="badge off" data-i18n="statusDisconnected">App offline</span>
+  </div>
+
+  <div class="card">
+    <span class="label" data-i18n="accessModeLabel">Access mode</span>
+    <div class="radio-row">
+      <label class="radio-btn">
+        <input type="radio" name="mode" value="auto" /> <span data-i18n="modeAuto">Auto (all)</span>
+      </label>
+      <label class="radio-btn">
+        <input type="radio" name="mode" value="manual" /> <span data-i18n="modeManual">Manual</span>
+      </label>
+    </div>
+    <div class="hint" id="modeHint"></div>
+  </div>
+
+  <div class="card">
+    <span class="label" data-i18n="currentTabLabel">Current tab</span>
+    <div class="tab-title" id="tabTitle">—</div>
+    <div class="row" style="margin-top: 0;">
+      <button id="toggleTabBtn" data-i18n="attachTab">Allow tab</button>
+      <button id="detachAllBtn" class="danger" data-i18n="detachAll">Detach all</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="label" data-i18n="bridgePortLabel">Desktop app port</span>
+    <input type="number" id="bridgePort" min="1024" max="65535" value="9223" />
+    <span class="label" style="margin-top: 10px;" data-i18n="blockedDomainsLabel">Domain blocklist (one per line)</span>
+    <textarea id="blockedDomains" placeholder="online.sberbank.ru&#10;mail.google.com"></textarea>
+    <div class="row">
+      <button id="saveBtn" class="primary" data-i18n="saveBtn">Save</button>
+      <button id="reconnectBtn" data-i18n="reconnectBtn">Reconnect</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
