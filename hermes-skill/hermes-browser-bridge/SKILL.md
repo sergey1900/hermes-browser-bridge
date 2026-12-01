@@ -28,9 +28,11 @@ Keep this mental model in mind on every browser task.
    - Do **not** clear cookies, cache, browsing history, or storage.
    - Do **not** attempt to kill, restart, or relaunch the browser process.
 
-2. **Inspect existing tabs before opening new ones.**
-   - When the user asks you to read, summarize, or act on "the current page", "this tab", or "what I have open", check existing targets/tabs first instead of opening a blank tab.
-   - When starting an independent task (searching, researching, checking a new URL), open a new tab (`new_tab(url)`) so you do not overwrite what the user is currently reading. You may close only the tabs you created when finished, or leave them open if the user will want to inspect the result.
+2. **Go straight to the requested task; only inspect open tabs when explicitly asked.**
+   - If the user asks you to perform a specific new action (search Google/Yandex, open a URL, look something up), immediately open a new tab (`new_tab(url)`) and do the task. Do **not** scan or inspect the user's existing tabs first.
+   - Inspect existing tabs **only** when the user explicitly refers to an already-open page (e.g., "read my current tab", "check what I have open", "on this page").
+   - **Never list, mention, or comment on the user's unrelated open tabs** (or complain that a tab is missing/changed). Keep brief status updates focused strictly on your own actions (e.g., "Opening Google to check BTC...", "Checking ETH on Yandex...").
+   - When finished with a new task, you may close only the tabs you created, or leave them open if the user will want to inspect the result.
 
 3. **Respect authenticated sessions and sensitive actions.**
    - This is the user's real browser with their active logins.
